@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<!--
+  Ficha completa de una práctica. Para el profesor incluye además el historial
+  de cambios leido desde MongoDB.
+-->
+<head th:replace="~{fragments/layout :: cabeza('Detalle de la práctica')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<div th:replace="~{fragments/layout :: avisos}"></div>
+
+<main class="container my-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-9">
+
+            <div class="card tarjeta-principal">
+                <div class="card-body p-4">
+
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                        <h1 class="h4 mb-0" th:text="${practica.estudiante.nombreCompleto}">Estudiante</h1>
+                        <span class="badge"
+                              th:classappend="'text-bg-' + ${practica.estado.color}"
+                              th:text="${practica.estado.etiqueta}">Estado</span>
+                    </div>
+
+                    <hr>
+
+                    <h2 class="h6 text-uppercase text-muted">Datos del estudiante</h2>
+                    <dl class="row">
+                        <dt class="col-sm-4">RUT</dt>
+                        <dd class="col-sm-8" th:text="${practica.estudiante.rut}">RUT</dd>
+                        <dt class="col-sm-4">Carrera</dt>
+                        <dd class="col-sm-8" th:text="${practica.estudiante.carrera}">Carrera</dd>
+                        <dt class="col-sm-4">Año de egreso</dt>
+                        <dd class="col-sm-8" th:text="${practica.estudiante.anioEgreso}">2026</dd>
+                        <dt class="col-sm-4">Contacto</dt>
+                        <dd class="col-sm-8">
+                            <span th:text="${practica.estudiante.email}">correo</span> &middot;
+                            <span th:text="${practica.estudiante.telefono}">teléfono</span>
+                        </dd>
+                        <dt class="col-sm-4">Dirección</dt>
+                        <dd class="col-sm-8" th:text="${practica.estudiante.direccion}">Dirección</dd>
+                    </dl>
+
+                    <h2 class="h6 text-uppercase text-muted">Detalles de la práctica</h2>
+                    <dl class="row">
+                        <dt class="col-sm-4">Periodo</dt>
+                        <dd class="col-sm-8">
+                            <span th:text="${#temporals.format(practica.fechaInicio, 'dd-MM-yyyy')}">inicio</span>
+                            al
+                            <span th:text="${#temporals.format(practica.fechaTermino, 'dd-MM-yyyy')}">termino</span>
+                            (<span th:text="${practica.duracionEnDias}">0</span> días)
+                        </dd>
+                        <dt class="col-sm-4">Horas comprometidas</dt>
+                        <dd class="col-sm-8" th:text="${practica.horasComprometidas}">360</dd>
+                        <dt class="col-sm-4">Actividades</dt>
+                        <dd class="col-sm-8" th:text="${practica.descripcionActividades}">Descripción</dd>
+                    </dl>
+
+                    <h2 class="h6 text-uppercase text-muted">Empresa y supervisión</h2>
+                    <dl class="row">
+                        <dt class="col-sm-4">Empresa</dt>
+                        <dd class="col-sm-8">
+                            <span th:text="${practica.empresa.nombre}">Empresa</span><br>
+                            <small class="text-muted" th:text="${practica.empresa.direccion}">Dirección</small><br>
+                            <small class="text-muted" th:text="${practica.empresa.telefono}">Teléfono</small>
+                        </dd>
+                        <dt class="col-sm-4">Jefe directo</dt>
+                        <dd class="col-sm-8">
+                            <span th:text="${practica.jefeDirecto.nombre}">Jefe</span><br>
+                            <small class="text-muted" th:text="${practica.jefeDirecto.cargo}">Cargo</small><br>
+                            <small class="text-muted" th:text="${practica.jefeDirecto.email}">correo</small>
+                        </dd>
+                        <dt class="col-sm-4">Profesor supervisor</dt>
+                        <dd class="col-sm-8">
+                            <span th:text="${practica.profesorSupervisor.nombreCompleto}">Profesor</span><br>
+                            <small class="text-muted" th:text="${practica.profesorSupervisor.departamento}">Departamento</small>
+                        </dd>
+                    </dl>
+
+                    <!-- Observaciones del profesor, si las hay -->
+                    <div th:if="${practica.observacionesProfesor != null and !practica.observacionesProfesor.isBlank()}">
+                        <h2 class="h6 text-uppercase text-muted">Observaciones del profesor</h2>
+                        <p th:text="${practica.observacionesProfesor}">Observaciones</p>
+                    </div>
+
+                    <!-- Datos de la auditoría automática de la base relacional -->
+                    <hr>
+                    <p class="small text-muted mb-0">
+                        Registrado por <span th:text="${practica.creadoPor}">usuario</span>
+                        el <span th:text="${#temporals.format(practica.creadoEn, 'dd-MM-yyyy HH:mm')}">fecha</span>.
+                        <span th:if="${practica.modificadoEn != null}">
+                            Última modificación de <span th:text="${practica.modificadoPor}">usuario</span>
+                            el <span th:text="${#temporals.format(practica.modificadoEn, 'dd-MM-yyyy HH:mm')}">fecha</span>.
+                        </span>
+                    </p>
+
+                </div>
+            </div>
+
+            <!-- Acciones: solo el profesor puede editar o eliminar -->
+            <div class="d-grid d-sm-flex gap-2 mt-3">
+                <a th:href="@{/practicas}" class="btn btn-outline-secondary">Volver al listado</a>
+
+                <a sec:authorize="hasRole('PROFESOR')" class="btn btn-principal"
+                   th:href="@{/practicas/{id}/editar(id=${practica.id})}">Editar práctica</a>
+
+                <form sec:authorize="hasRole('PROFESOR')"
+                      th:action="@{/practicas/{id}/eliminar(id=${practica.id})}" method="post"
+                      onsubmit="return confirm('Eliminar definitivamente esta practica?');">
+                    <button type="submit" class="btn btn-outline-danger w-100">Eliminar</button>
+                </form>
+            </div>
+
+            <!-- ====== Historial de cambios, leido desde MongoDB ====== -->
+            <div sec:authorize="hasRole('PROFESOR')" class="mt-4"
+                 th:if="${historial != null and !#lists.isEmpty(historial)}">
+                <h2 class="h5">Historial de cambios</h2>
+                <p class="text-muted small">
+                    Movimientos registrados en la bitácora de auditoría (MongoDB).
+                </p>
+
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                        <tr>
+                            <th scope="col">Fecha</th>
+                            <th scope="col">Acción</th>
+                            <th scope="col">Usuario</th>
+                            <th scope="col">Rol</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="m : ${historial}">
+                            <td th:text="${#temporals.format(m.fechaHora, 'dd-MM-yyyy HH:mm:ss')}">fecha</td>
+                            <td><code th:text="${m.accion}">ACCIÓN</code></td>
+                            <td th:text="${m.usuario}">usuario</td>
+                            <td th:text="${m.rol}">rol</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

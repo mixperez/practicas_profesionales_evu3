@@ -1,0 +1,60 @@
+# ============================================================================
+# AMBIENTE DE DESARROLLO
+#
+# Base RELACIONAL: H2 en memoria. No requiere instalar ningun motor: al
+# detener la aplicacion los datos se pierden y al iniciarla se vuelven a crear
+# las tablas y los registros de ejemplo de la clase DatosIniciales.
+#
+# Base NO RELACIONAL: MongoDB en el equipo local. Si no esta instalado, la
+# aplicacion funciona igual y solo se pierde la bitacora de auditoria, que
+# avisa del problema en la pantalla correspondiente.
+# ============================================================================
+spring:
+  datasource:
+    url: jdbc:h2:mem:practicas;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+    # Parametros del pool de conexiones HikariCP, que Spring Boot trae por
+    # defecto. Un pool mantiene abiertas unas pocas conexiones y las reutiliza,
+    # en lugar de abrir una nueva en cada consulta.
+    hikari:
+      pool-name: PracticasPoolDev
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 20000
+
+  jpa:
+    hibernate:
+      # create-drop: Hibernate crea el esquema al arrancar y lo elimina al cerrar
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  # Conexion a la base no relacional
+  data:
+    mongodb:
+      # serverSelectionTimeoutMS evita esperas largas cuando MongoDB no esta
+      # instalado: el sistema avisa en pocos segundos y sigue funcionando.
+      uri: mongodb://localhost:27017/practicas_auditoria?serverSelectionTimeoutMS=1500&connectTimeoutMS=1500
+      # Los indices se declaran con @Indexed en RegistroAuditoria. Se dejan en
+      # false para que el sistema arranque aunque MongoDB no este instalado:
+      # con true, Spring intenta crearlos al iniciar y la aplicacion no parte.
+      auto-index-creation: false
+
+  thymeleaf:
+    # Sin cache: al guardar un cambio en una plantilla basta recargar el navegador
+    cache: false
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+logging:
+  level:
+    cl.ipss.practicas: DEBUG
+    # Silencia los avisos del controlador de MongoDB cuando no esta instalado
+    org.mongodb.driver: ERROR

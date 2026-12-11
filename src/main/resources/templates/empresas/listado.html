@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<!-- Catálogo de empresas. Toda esta sección es exclusiva del profesor. -->
+<head th:replace="~{fragments/layout :: cabeza('Empresas')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<div th:replace="~{fragments/layout :: avisos}"></div>
+
+<main class="container my-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h1 class="h3 mb-0">Empresas</h1>
+        <a th:href="@{/empresas/nueva}" class="btn btn-principal">Agregar empresa</a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(empresas)}" class="alert alert-info">
+        No hay empresas registradas.
+    </div>
+
+    <div class="table-responsive" th:unless="${#lists.isEmpty(empresas)}">
+        <table class="table table-striped align-middle">
+            <thead>
+            <tr>
+                <th scope="col">Empresa</th>
+                <th scope="col">RUT</th>
+                <th scope="col">Rubro</th>
+                <th scope="col">Contacto</th>
+                <th scope="col">Supervisores</th>
+                <th scope="col">Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="em : ${empresas}">
+                <td>
+                    <span th:text="${em.nombre}">Nombre</span><br>
+                    <small class="text-muted" th:text="${em.direccion}">Dirección</small>
+                </td>
+                <td th:text="${em.rut}">RUT</td>
+                <td th:text="${em.rubro}">Rubro</td>
+                <td class="small">
+                    <span th:text="${em.telefono}">Teléfono</span><br>
+                    <span class="text-muted" th:text="${em.email}">correo</span>
+                </td>
+                <td th:text="${#lists.size(em.jefes)}">0</td>
+                <td>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <a class="btn btn-sm btn-outline-primary"
+                           th:href="@{/empresas/{id}(id=${em.id})}">Ver</a>
+                        <a class="btn btn-sm btn-outline-secondary"
+                           th:href="@{/empresas/{id}/editar(id=${em.id})}">Editar</a>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<!--
+  Alta y edición de empresas. Se usa la misma plantilla para los dos casos:
+  cuando la empresa ya existe, su identificador viaja en un campo oculto.
+-->
+<head th:replace="~{fragments/layout :: cabeza('Empresa')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<div th:replace="~{fragments/layout :: avisos}"></div>
+
+<main class="container my-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+
+            <h1 class="h3" th:text="${empresa.id == null} ? 'Agregar empresa' : 'Editar empresa'">Empresa</h1>
+
+            <form th:action="@{/empresas}" th:object="${empresa}" method="post" class="row g-3">
+
+                <input type="hidden" th:field="*{id}">
+
+                <div class="col-12 col-md-6">
+                    <label for="nombre" class="form-label">Nombre</label>
+                    <input type="text" id="nombre" class="form-control" th:field="*{nombre}">
+                    <div class="text-danger small" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label for="rut" class="form-label">RUT</label>
+                    <input type="text" id="rut" class="form-control" th:field="*{rut}"
+                           placeholder="76.543.210-8">
+                    <div class="form-text">Se valida el dígito verificador.</div>
+                    <div class="text-danger small" th:if="${#fields.hasErrors('rut')}" th:errors="*{rut}"></div>
+                </div>
+
+                <div class="col-12">
+                    <label for="direccion" class="form-label">Dirección</label>
+                    <input type="text" id="direccion" class="form-control" th:field="*{direccion}">
+                    <div class="text-danger small" th:if="${#fields.hasErrors('direccion')}" th:errors="*{direccion}"></div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <label for="telefono" class="form-label">Teléfono</label>
+                    <input type="text" id="telefono" class="form-control" th:field="*{telefono}">
+                    <div class="text-danger small" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}"></div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <label for="email" class="form-label">Correo</label>
+                    <input type="email" id="email" class="form-control" th:field="*{email}">
+                    <div class="text-danger small" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <label for="rubro" class="form-label">Rubro</label>
+                    <input type="text" id="rubro" class="form-control" th:field="*{rubro}">
+                    <div class="text-danger small" th:if="${#fields.hasErrors('rubro')}" th:errors="*{rubro}"></div>
+                </div>
+
+                <div class="col-12 d-grid d-md-flex gap-2">
+                    <button type="submit" class="btn btn-principal">Guardar</button>
+                    <a th:href="@{/empresas}" class="btn btn-outline-secondary">Volver</a>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

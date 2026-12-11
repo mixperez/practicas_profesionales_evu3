@@ -1,0 +1,72 @@
+# ============================================================================
+# AMBIENTE DE PRODUCCION
+#
+# Base RELACIONAL: MySQL, el motor que usa el apunte de la unidad.
+# Base NO RELACIONAL: MongoDB.
+#
+# Ningun dato sensible esta escrito aqui: las direcciones, los usuarios y las
+# claves se leen de variables de entorno del servidor, de modo que las
+# credenciales nunca viajan en el repositorio de codigo.
+# ============================================================================
+spring:
+  datasource:
+    # useSSL y requireSSL obligan a cifrar el trafico entre la aplicacion y la
+    # base de datos. serverTimezone evita desfases en las fechas de las practicas.
+    url: jdbc:mysql://${DB_HOST}:${DB_PORT:3306}/${DB_NAME}?useSSL=true&requireSSL=true&serverTimezone=America/Santiago&characterEncoding=UTF-8
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+    hikari:
+      pool-name: PracticasPoolProd
+      # Tamano del pool: suficiente para la carga esperada sin saturar la base
+      maximum-pool-size: 20
+      minimum-idle: 5
+      # Tiempo maximo esperando una conexion libre antes de fallar
+      connection-timeout: 30000
+      # Una conexion inactiva se devuelve al sistema a los 10 minutos
+      idle-timeout: 600000
+      # Ninguna conexion vive mas de 30 minutos, para evitar conexiones zombis
+      max-lifetime: 1800000
+      # Avisa en el log si una conexion queda tomada mas de 30 segundos,
+      # lo que suele indicar una fuga de conexiones en el codigo
+      leak-detection-threshold: 30000
+
+  jpa:
+    hibernate:
+      # validate: solo comprueba que las tablas existan, nunca las modifica.
+      # En produccion el esquema se gestiona con migraciones controladas.
+      ddl-auto: validate
+    show-sql: false
+
+  data:
+    mongodb:
+      # La cadena incluye autenticacion, replica y escritura confirmada en la
+      # mayoria de los nodos, para no perder registros de auditoria.
+      uri: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@${MONGO_HOST}:${MONGO_PORT:27017}/${MONGO_DB}?authSource=admin&retryWrites=true&w=majority&connectTimeoutMS=10000
+      # En produccion MongoDB si esta disponible, por lo que se dejan crear los
+      # indices declarados con @Indexed en la clase RegistroAuditoria.
+      auto-index-creation: true
+
+  thymeleaf:
+    cache: true
+
+server:
+  port: ${SERVER_PORT:8080}
+  # Compresion de las respuestas, para reducir el trafico
+  compression:
+    enabled: true
+    mime-types: text/html,text/css,application/javascript
+  servlet:
+    session:
+      cookie:
+        # La cookie de sesion solo viaja por HTTPS y no es accesible desde
+        # JavaScript, lo que reduce el riesgo de robo de sesion
+        secure: true
+        http-only: true
+      timeout: 30m
+
+logging:
+  level:
+    root: WARN
+    cl.ipss.practicas: INFO

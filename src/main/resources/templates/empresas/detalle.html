@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<!--
+  Ficha de la empresa con sus supervisores. Muestra la relación uno a muchos
+  entre Empresa y JefeDirecto, y permite agregar uno nuevo.
+-->
+<head th:replace="~{fragments/layout :: cabeza('Empresa')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<div th:replace="~{fragments/layout :: avisos}"></div>
+
+<main class="container my-4">
+    <div class="row g-4">
+
+        <div class="col-12 col-lg-5">
+            <div class="card tarjeta-principal h-100">
+                <div class="card-body p-4">
+                    <h1 class="h4" th:text="${empresa.nombre}">Empresa</h1>
+                    <dl class="row mb-0 mt-3">
+                        <dt class="col-5">RUT</dt>
+                        <dd class="col-7" th:text="${empresa.rut}">RUT</dd>
+                        <dt class="col-5">Rubro</dt>
+                        <dd class="col-7" th:text="${empresa.rubro}">Rubro</dd>
+                        <dt class="col-5">Dirección</dt>
+                        <dd class="col-7" th:text="${empresa.direccion}">Dirección</dd>
+                        <dt class="col-5">Teléfono</dt>
+                        <dd class="col-7" th:text="${empresa.telefono}">Teléfono</dd>
+                        <dt class="col-5">Correo</dt>
+                        <dd class="col-7" th:text="${empresa.email}">correo</dd>
+                    </dl>
+                    <a class="btn btn-outline-secondary mt-3"
+                       th:href="@{/empresas/{id}/editar(id=${empresa.id})}">Editar empresa</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-7">
+            <h2 class="h5">Supervisores registrados</h2>
+
+            <div th:if="${#lists.isEmpty(jefes)}" class="alert alert-info">
+                Esta empresa aún no tiene supervisores registrados.
+            </div>
+
+            <ul class="list-unstyled" th:unless="${#lists.isEmpty(jefes)}">
+                <li class="card p-3 mb-2" th:each="j : ${jefes}">
+                    <strong th:text="${j.nombre}">Nombre</strong>
+                    <span class="text-muted small" th:text="${j.cargo}">Cargo</span>
+                    <span class="small" th:text="${j.email} + ' - ' + ${j.telefono}">contacto</span>
+                </li>
+            </ul>
+
+            <div class="card p-3 mt-3">
+                <h3 class="h6">Agregar supervisor</h3>
+                <form th:action="@{/empresas/{id}/jefes(id=${empresa.id})}"
+                      th:object="${jefe}" method="post" class="row g-2">
+
+                    <div class="col-12 col-md-6">
+                        <label for="jnombre" class="form-label">Nombre</label>
+                        <input type="text" id="jnombre" class="form-control" th:field="*{nombre}">
+                        <div class="text-danger small" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label for="jcargo" class="form-label">Cargo</label>
+                        <input type="text" id="jcargo" class="form-control" th:field="*{cargo}">
+                        <div class="text-danger small" th:if="${#fields.hasErrors('cargo')}" th:errors="*{cargo}"></div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label for="jemail" class="form-label">Correo</label>
+                        <input type="email" id="jemail" class="form-control" th:field="*{email}">
+                        <div class="text-danger small" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label for="jtelefono" class="form-label">Teléfono</label>
+                        <input type="text" id="jtelefono" class="form-control" th:field="*{telefono}">
+                        <div class="text-danger small" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}"></div>
+                    </div>
+
+                    <div class="col-12 d-grid d-md-block mt-2">
+                        <button type="submit" class="btn btn-principal">Agregar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

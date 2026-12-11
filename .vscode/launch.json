@@ -1,0 +1,13 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Practicas (dev)",
+            "request": "launch",
+            "mainClass": "cl.ipss.practicas.PracticasApplication",
+            "projectName": "practicas-profesionales",
+            "args": "--spring.profiles.active=dev"
+        }
+    ]
+}

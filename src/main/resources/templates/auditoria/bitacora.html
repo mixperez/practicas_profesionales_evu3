@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<!--
+  Bitácora de auditoría guardada en MongoDB.
+  Responde quién agregó, modificó o eliminó cada registro y cuándo lo hizo.
+-->
+<head th:replace="~{fragments/layout :: cabeza('Auditoría')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<div th:replace="~{fragments/layout :: avisos}"></div>
+
+<main class="container my-4">
+
+    <h1 class="h3">Bitácora de auditoría</h1>
+    <p class="text-muted">
+        Cada movimiento sobre los datos queda registrado como un documento en
+        MongoDB, la base no relacional del sistema. A diferencia de la base
+        relacional, aquí también quedan los registros eliminados.
+    </p>
+
+    <!-- Aviso cuando MongoDB no esta disponible: el sistema sigue operando -->
+    <div th:unless="${disponible}" class="alert alert-warning">
+        No se pudo conectar con MongoDB, por lo que la bitácora no está disponible
+        en este momento. El resto del sistema funciona con normalidad: los cambios
+        se siguen registrando en los campos de auditoría de la base relacional.
+    </div>
+
+    <div th:if="${disponible and #lists.isEmpty(movimientos)}" class="alert alert-info">
+        La bitácora aún no tiene movimientos registrados.
+    </div>
+
+    <div class="table-responsive" th:if="${disponible and !#lists.isEmpty(movimientos)}">
+        <table class="table table-striped align-middle">
+            <thead>
+            <tr>
+                <th scope="col">Fecha y hora</th>
+                <th scope="col">Acción</th>
+                <th scope="col">Entidad</th>
+                <th scope="col">Detalle</th>
+                <th scope="col">Usuario</th>
+                <th scope="col">Rol</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="m : ${movimientos}">
+                <td th:text="${#temporals.format(m.fechaHora, 'dd-MM-yyyy HH:mm:ss')}">fecha</td>
+                <td><code th:text="${m.accion}">ACCIÓN</code></td>
+                <td>
+                    <span th:text="${m.entidad}">Entidad</span>
+                    <small class="text-muted" th:text="'#' + ${m.idEntidad}">#1</small>
+                </td>
+                <td>
+                    <span th:text="${m.detalle}">Detalle</span>
+                    <!-- Los valores guardados en el documento. Su estructura
+                         cambia según la entidad, algo que una tabla relacional
+                         no permitiría sin agregar columnas. -->
+                    <div class="datos-auditoria" th:if="${m.datos != null}">
+                        <span th:each="d : ${m.datos}"
+                              th:text="${d.key} + '=' + ${d.value} + '  '">campo</span>
+                    </div>
+                </td>
+                <td th:text="${m.usuario}">usuario</td>
+                <td th:text="${m.rol}">rol</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

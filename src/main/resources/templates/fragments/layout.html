@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<!--
+  Plantilla base del sistema.
+
+  No se muestra por si sola: define fragmentos reutilizables (th:fragment) que
+  el resto de las páginas incorpora con th:replace. Así la cabecera, el menú y
+  el pie se escriben una sola vez.
+
+  El espacio de nombres sec: proviene de la librería thymeleaf-extras-springsecurity6
+  y permite mostrar u ocultar partes de la página según el rol del usuario.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+
+<!-- Cabeza del documento. Recibe el título de cada página como parámetro. -->
+<head th:fragment="cabeza(titulo)">
+    <meta charset="UTF-8">
+    <!-- Indispensable para que el sitio se adapte a pantallas de teléfono -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="'Prácticas Profesionales - ' + ${titulo}">Prácticas Profesionales</title>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+
+<body>
+
+<!--
+  Barra de navegación. Los enlaces de administración y auditoría solo aparecen
+  para el profesor, gracias a sec:authorize. Esto es un apoyo visual: la
+  restricción real la aplica SecurityConfig en el servidor.
+-->
+<nav th:fragment="menu" class="navbar navbar-expand-lg navbar-light barra-superior">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/practicas}">Prácticas Profesionales</a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#menuPrincipal" aria-controls="menuPrincipal"
+                aria-expanded="false" aria-label="Abrir el menú">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="menuPrincipal">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" th:href="@{/practicas}">Prácticas</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/practicas/nueva}">Registrar práctica</a></li>
+                <li class="nav-item" sec:authorize="hasRole('PROFESOR')">
+                    <a class="nav-link" th:href="@{/empresas}">Empresas</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('PROFESOR')">
+                    <a class="nav-link" th:href="@{/auditoria}">Auditoría</a>
+                </li>
+            </ul>
+
+            <div class="d-flex align-items-center gap-3 flex-wrap py-2">
+                <!-- Nombre y perfil de quien inició sesión -->
+                <span class="chip-perfil">
+                    <span sec:authentication="principal.nombreCompleto">Usuario</span>
+                    &middot;
+                    <span sec:authentication="principal.rol">ROL</span>
+                </span>
+
+                <form th:action="@{/logout}" method="post" class="m-0">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">Salir</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Mensajes de éxito o de error. Aparecen solo cuando el controlador los deja. -->
+<div th:fragment="avisos" class="container mt-3">
+    <div th:if="${exito}" class="alert alert-success" role="alert" th:text="${exito}"></div>
+    <div th:if="${errorNegocio}" class="alert alert-danger" role="alert" th:text="${errorNegocio}"></div>
+</div>
+
+<footer th:fragment="pie">
+    <div class="pie-pagina mt-5 py-4">
+        <div class="container text-center">
+            <p class="mb-1 fw-semibold">Colegio Técnico Profesional</p>
+            <p class="mb-0 small">Sistema de registro de prácticas profesionales</p>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,336 @@
+/*
+  Hoja de estilos del Sistema de Registro de Practicas Profesionales.
+
+  La interfaz sigue el estilo NEOMORFICO: los elementos no se separan del fondo
+  con bordes ni con colores distintos, sino que parecen moldeados sobre una
+  misma superficie. El efecto se logra con dos sombras por elemento: una clara
+  arriba a la izquierda, que simula la luz, y una oscura abajo a la derecha, que
+  simula la sombra proyectada.
+
+  La regla que ordena la interfaz es el sentido del relieve:
+  - Hacia afuera (sobresale): tarjetas, botones y la barra superior.
+  - Hacia adentro (hundido): los campos de formulario, que invitan a escribir
+    dentro de ellos, y los botones mientras se presionan.
+
+  Bootstrap aporta la grilla responsiva y los componentes; este archivo redefine
+  su apariencia, no su comportamiento.
+*/
+
+:root {
+    /* Superficie unica: el fondo de la pagina y el de los elementos */
+    --superficie: #e9ecf2;
+
+    /* Las dos sombras que generan el relieve */
+    --sombra-oscura: #c3c7d1;
+    --sombra-clara: #ffffff;
+
+    /* Texto */
+    --texto: #2f3542;
+    --texto-suave: #747b8a;
+
+    /* Azul institucional, reservado para acentos y llamados a la accion */
+    --acento: #2b4c7e;
+    --acento-oscuro: #1f3a62;
+
+    --radio: 16px;
+
+    /* Relieve hacia afuera, en tres intensidades */
+    --relieve: 7px 7px 14px var(--sombra-oscura), -7px -7px 14px var(--sombra-clara);
+    --relieve-sutil: 4px 4px 9px var(--sombra-oscura), -4px -4px 9px var(--sombra-clara);
+    --relieve-alto: 10px 10px 20px var(--sombra-oscura), -10px -10px 20px var(--sombra-clara);
+
+    /* Relieve hacia adentro, para campos y estados presionados */
+    --hundido: inset 5px 5px 10px var(--sombra-oscura), inset -5px -5px 10px var(--sombra-clara);
+    --hundido-sutil: inset 3px 3px 6px var(--sombra-oscura), inset -3px -3px 6px var(--sombra-clara);
+}
+
+body {
+    background-color: var(--superficie);
+    color: var(--texto);
+    font-family: "Helvetica Neue", Arial, sans-serif;
+}
+
+h1, h2, h3, h4 {
+    color: var(--texto);
+}
+
+.text-muted {
+    color: var(--texto-suave) !important;
+}
+
+/* ---------------- Barra de navegacion ---------------- */
+.barra-superior {
+    background-color: var(--superficie);
+    box-shadow: var(--relieve-sutil);
+    border-radius: 0 0 var(--radio) var(--radio);
+    margin-bottom: 1.5rem;
+}
+
+.barra-superior .navbar-brand {
+    color: var(--acento);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.barra-superior .nav-link {
+    color: var(--texto);
+    border-radius: 10px;
+    padding: 0.4rem 0.9rem;
+}
+
+.barra-superior .nav-link:hover,
+.barra-superior .nav-link:focus {
+    color: var(--acento);
+    box-shadow: var(--hundido-sutil);
+}
+
+.navbar-toggler {
+    border: none;
+    border-radius: 12px;
+    box-shadow: var(--relieve-sutil);
+}
+
+/* Distintivo del perfil con el que se inicio sesion */
+.chip-perfil {
+    background-color: var(--superficie);
+    box-shadow: var(--hundido-sutil);
+    border-radius: 999px;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.85rem;
+    color: var(--texto-suave);
+}
+
+/* ---------------- Tarjetas ---------------- */
+.card {
+    background-color: var(--superficie);
+    border: none;
+    border-radius: var(--radio);
+    box-shadow: var(--relieve);
+}
+
+.tarjeta-principal {
+    box-shadow: var(--relieve-alto);
+}
+
+.tarjeta-indicador .h3 {
+    color: var(--acento);
+    font-weight: 700;
+}
+
+/* ---------------- Botones ---------------- */
+.btn {
+    border: none;
+    border-radius: 12px;
+    box-shadow: var(--relieve-sutil);
+    font-weight: 600;
+    transition: box-shadow 0.15s ease;
+}
+
+.btn:active,
+.btn:focus-visible {
+    box-shadow: var(--hundido-sutil);
+}
+
+.btn-principal {
+    --bs-btn-color: #ffffff;
+    --bs-btn-bg: var(--acento);
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: var(--acento-oscuro);
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: var(--acento-oscuro);
+}
+
+.btn-outline-secondary,
+.btn-outline-primary,
+.btn-outline-danger {
+    --bs-btn-bg: var(--superficie);
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-bg: var(--superficie);
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-active-bg: var(--superficie);
+    --bs-btn-active-border-color: transparent;
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: var(--texto);
+    --bs-btn-hover-color: var(--acento);
+    --bs-btn-active-color: var(--acento);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--acento);
+    --bs-btn-hover-color: var(--acento-oscuro);
+    --bs-btn-active-color: var(--acento-oscuro);
+}
+
+/* El rojo se conserva solo en las acciones destructivas */
+.btn-outline-danger {
+    --bs-btn-color: #9b3b33;
+    --bs-btn-hover-color: #7d2e27;
+    --bs-btn-active-color: #7d2e27;
+}
+
+/* ---------------- Formularios ---------------- */
+.form-control,
+.form-select,
+textarea.form-control {
+    background-color: var(--superficie);
+    border: none;
+    border-radius: 12px;
+    box-shadow: var(--hundido);
+    color: var(--texto);
+    padding: 0.6rem 0.9rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: var(--superficie);
+    color: var(--texto);
+    /* Se conserva el relieve hundido y se agrega un halo azul, para que el
+       campo activo sea evidente tambien para quien navega con el teclado */
+    box-shadow: var(--hundido), 0 0 0 3px rgba(43, 76, 126, 0.25);
+}
+
+.form-control::placeholder {
+    color: var(--texto-suave);
+}
+
+.form-label {
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+}
+
+.form-text {
+    color: var(--texto-suave);
+}
+
+/* ---------------- Avisos ---------------- */
+.alert {
+    background-color: var(--superficie);
+    border: none;
+    border-radius: var(--radio);
+    box-shadow: var(--relieve-sutil);
+    color: var(--texto);
+}
+
+.alert-success {
+    border-left: 5px solid #2f7a52;
+}
+
+.alert-danger {
+    border-left: 5px solid #9b3b33;
+    color: #7d2e27;
+}
+
+.alert-warning {
+    border-left: 5px solid #b5872f;
+}
+
+.alert-info {
+    border-left: 5px solid var(--acento);
+}
+
+/* ---------------- Distintivos de estado ---------------- */
+.badge {
+    border-radius: 10px;
+    box-shadow: var(--relieve-sutil);
+    font-weight: 600;
+    padding: 0.4em 0.7em;
+}
+
+.badge.text-bg-success { background-color: #d8e8df !important; color: #2f7a52 !important; }
+.badge.text-bg-primary { background-color: #dae2ee !important; color: var(--acento) !important; }
+.badge.text-bg-info { background-color: #d9e6ec !important; color: #2c5c70 !important; }
+.badge.text-bg-danger { background-color: #f0dcda !important; color: #9b3b33 !important; }
+.badge.text-bg-secondary { background-color: var(--superficie) !important; color: var(--texto-suave) !important; }
+
+/* ---------------- Tablas ---------------- */
+.table-responsive {
+    background-color: var(--superficie);
+    border-radius: var(--radio);
+    box-shadow: var(--relieve);
+    padding: 0.75rem 1rem;
+}
+
+.table {
+    color: var(--texto);
+    margin-bottom: 0;
+}
+
+.table > :not(caption) > * > * {
+    background-color: transparent;
+    border-bottom-color: rgba(116, 123, 138, 0.18);
+    padding: 0.7rem 0.6rem;
+}
+
+.table thead th {
+    color: var(--texto-suave);
+    text-transform: uppercase;
+    font-size: 0.76rem;
+    letter-spacing: 0.05em;
+    border-bottom: none;
+}
+
+.table-striped > tbody > tr:nth-of-type(odd) > * {
+    background-color: rgba(255, 255, 255, 0.45);
+}
+
+code {
+    background-color: var(--superficie);
+    box-shadow: var(--hundido-sutil);
+    border-radius: 8px;
+    padding: 0.15rem 0.45rem;
+    color: var(--acento);
+}
+
+/* Bloque con los valores guardados en la bitacora de auditoria */
+.datos-auditoria {
+    font-family: "Courier New", monospace;
+    font-size: 0.82rem;
+    color: var(--texto-suave);
+}
+
+/* ---------------- Pantalla de ingreso ---------------- */
+.caja-login {
+    max-width: 420px;
+    margin: 4rem auto;
+}
+
+.marca-login {
+    color: var(--acento);
+    font-weight: 700;
+}
+
+/* ---------------- Pie de pagina ---------------- */
+.pie-pagina {
+    background-color: var(--superficie);
+    color: var(--texto-suave);
+    border-radius: var(--radio) var(--radio) 0 0;
+    box-shadow: var(--relieve-sutil);
+    margin: 0 1rem;
+}
+
+/* ----------------------------------------------------------------
+   Pantallas pequenas (telefonos, hasta 575.98 px de ancho).
+   Ademas de reducir la tipografia, se suavizan los relieves: las
+   sombras pensadas para un monitor resultan muy marcadas en un movil.
+   ---------------------------------------------------------------- */
+@media (max-width: 575.98px) {
+    :root {
+        --relieve: 5px 5px 10px var(--sombra-oscura), -5px -5px 10px var(--sombra-clara);
+        --relieve-alto: 6px 6px 12px var(--sombra-oscura), -6px -6px 12px var(--sombra-clara);
+        --hundido: inset 4px 4px 8px var(--sombra-oscura), inset -4px -4px 8px var(--sombra-clara);
+    }
+
+    .table {
+        font-size: 0.88rem;
+    }
+
+    .table-responsive {
+        padding: 0.5rem;
+    }
+
+    .caja-login {
+        margin: 2rem auto;
+    }
+}

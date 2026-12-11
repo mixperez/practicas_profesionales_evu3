@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<!--
+  Formulario de registro de una práctica, disponible para ambos perfiles.
+  La única diferencia es el selector de estudiante, que solo ve el profesor:
+  cuando registra un estudiante, el sistema usa su propia identidad.
+-->
+<head th:replace="~{fragments/layout :: cabeza('Registrar práctica')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<div th:replace="~{fragments/layout :: avisos}"></div>
+
+<main class="container my-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-9">
+
+            <h1 class="h3">Registrar práctica profesional</h1>
+            <p class="text-muted">Complete los datos de la práctica. Los campos son obligatorios.</p>
+
+            <!-- th:object enlaza el formulario al DTO; th:field genera de una sola
+                 vez los atributos id, name y value de cada campo. -->
+            <form th:action="@{/practicas}" th:object="${practicaForm}" method="post" class="row g-3">
+
+                <!-- Selector de estudiante: exclusivo del profesor -->
+                <div class="col-12" sec:authorize="hasRole('PROFESOR')">
+                    <label for="estudianteId" class="form-label">Estudiante</label>
+                    <select id="estudianteId" class="form-select" th:field="*{estudianteId}">
+                        <option value="">Seleccione un estudiante</option>
+                        <option th:each="e : ${estudiantes}" th:value="${e.id}"
+                                th:text="${e.nombreCompleto} + ' - ' + ${e.carrera}">Estudiante</option>
+                    </select>
+                    <div class="text-danger small" th:if="${#fields.hasErrors('estudianteId')}"
+                         th:errors="*{estudianteId}"></div>
+                </div>
+
+                <div class="col-12" sec:authorize="hasRole('ESTUDIANTE')">
+                    <div class="alert alert-info py-2 mb-0">
+                        La práctica quedará registrada a su nombre.
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label for="empresaId" class="form-label">Empresa</label>
+                    <select id="empresaId" class="form-select" th:field="*{empresaId}">
+                        <option value="">Seleccione una empresa</option>
+                        <option th:each="em : ${empresas}" th:value="${em.id}"
+                                th:text="${em.nombre}">Empresa</option>
+                    </select>
+                    <div class="text-danger small" th:if="${#fields.hasErrors('empresaId')}"
+                         th:errors="*{empresaId}"></div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label for="jefeDirectoId" class="form-label">Jefe directo</label>
+                    <select id="jefeDirectoId" class="form-select" th:field="*{jefeDirectoId}">
+                        <option value="">Seleccione un jefe directo</option>
+                        <!-- Se muestra la empresa junto al nombre para no confundirse:
+                             el servidor comprueba que el jefe pertenezca a la empresa. -->
+                        <option th:each="j : ${jefes}" th:value="${j.id}"
+                                th:text="${j.descripcion} + ' (' + ${j.empresa.nombre} + ')'">Jefe</option>
+                    </select>
+                    <div class="text-danger small" th:if="${#fields.hasErrors('jefeDirectoId')}"
+                         th:errors="*{jefeDirectoId}"></div>
+                </div>
+
+                <div class="col-12">
+                    <label for="profesorId" class="form-label">Profesor supervisor</label>
+                    <select id="profesorId" class="form-select" th:field="*{profesorId}">
+                        <option value="">Seleccione un profesor</option>
+                        <option th:each="pr : ${profesores}" th:value="${pr.id}"
+                                th:text="${pr.nombreCompleto} + ' - ' + ${pr.departamento}">Profesor</option>
+                    </select>
+                    <div class="text-danger small" th:if="${#fields.hasErrors('profesorId')}"
+                         th:errors="*{profesorId}"></div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <label for="fechaInicio" class="form-label">Fecha de inicio</label>
+                    <input type="date" id="fechaInicio" class="form-control" th:field="*{fechaInicio}">
+                    <div class="text-danger small" th:if="${#fields.hasErrors('fechaInicio')}"
+                         th:errors="*{fechaInicio}"></div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <label for="fechaTermino" class="form-label">Fecha de término</label>
+                    <input type="date" id="fechaTermino" class="form-control" th:field="*{fechaTermino}">
+                    <div class="text-danger small" th:if="${#fields.hasErrors('fechaTermino')}"
+                         th:errors="*{fechaTermino}"></div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <label for="horasComprometidas" class="form-label">Horas comprometidas</label>
+                    <input type="number" id="horasComprometidas" class="form-control" min="1"
+                           th:field="*{horasComprometidas}">
+                    <div class="text-danger small" th:if="${#fields.hasErrors('horasComprometidas')}"
+                         th:errors="*{horasComprometidas}"></div>
+                </div>
+
+                <div class="col-12">
+                    <label for="descripcionActividades" class="form-label">Actividades a realizar</label>
+                    <textarea id="descripcionActividades" class="form-control" rows="4"
+                              th:field="*{descripcionActividades}"
+                              placeholder="Describa las tareas que realizará el estudiante"></textarea>
+                    <div class="form-text">Mínimo 20 caracteres.</div>
+                    <div class="text-danger small" th:if="${#fields.hasErrors('descripcionActividades')}"
+                         th:errors="*{descripcionActividades}"></div>
+                </div>
+
+                <div class="col-12 d-grid d-md-flex gap-2">
+                    <button type="submit" class="btn btn-principal btn-lg">Registrar práctica</button>
+                    <a th:href="@{/practicas}" class="btn btn-outline-secondary btn-lg">Cancelar</a>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
+<!--
+  Listado de prácticas. Es la pantalla principal de los dos perfiles:
+  el profesor ve todas las prácticas con filtros y acciones de edición;
+  el estudiante ve únicamente las suyas.
+-->
+<head th:replace="~{fragments/layout :: cabeza('Prácticas')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<div th:replace="~{fragments/layout :: avisos}"></div>
+
+<main class="container my-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+            <h1 class="h3 mb-0" sec:authorize="hasRole('PROFESOR')">Todas las prácticas</h1>
+            <h1 class="h3 mb-0" sec:authorize="hasRole('ESTUDIANTE')">Mis prácticas</h1>
+            <p class="text-muted mb-0" sec:authorize="hasRole('ESTUDIANTE')">
+                Aquí puede registrar una práctica nueva y revisar el detalle de las anteriores.
+            </p>
+        </div>
+        <a th:href="@{/practicas/nueva}" class="btn btn-principal">Registrar práctica</a>
+    </div>
+
+    <!-- ============ Bloque exclusivo del profesor: resumen y filtros ============ -->
+    <div sec:authorize="hasRole('PROFESOR')">
+
+        <!-- Totales por estado. Una columna por estado, apiladas en el teléfono. -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-4 col-lg" th:each="entrada : ${resumen}">
+                <div class="card tarjeta-indicador h-100 p-3 text-center">
+                    <p class="text-muted small text-uppercase mb-1"
+                       th:text="${entrada.key.etiqueta}">Estado</p>
+                    <p class="h3 mb-0" th:text="${entrada.value}">0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filtro por estado y por texto libre -->
+        <form th:action="@{/practicas}" method="get" class="row g-2 align-items-end mb-4">
+            <div class="col-12 col-md-4">
+                <label for="texto" class="form-label">Buscar</label>
+                <input type="text" id="texto" name="texto" class="form-control"
+                       placeholder="Estudiante o empresa" th:value="${texto}">
+            </div>
+            <div class="col-12 col-md-4">
+                <label for="estado" class="form-label">Estado</label>
+                <select id="estado" name="estado" class="form-select">
+                    <option value="">Todos</option>
+                    <option th:each="e : ${estados}" th:value="${e.name()}"
+                            th:text="${e.etiqueta}"
+                            th:selected="${e.name() == estadoSeleccionado}">Estado</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-2">
+                <button type="submit" class="btn btn-principal w-100">Filtrar</button>
+            </div>
+            <div class="col-12 col-md-2">
+                <a th:href="@{/practicas}" class="btn btn-outline-secondary w-100">Limpiar</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- ============ Listado ============ -->
+    <div th:if="${#lists.isEmpty(practicas)}" class="alert alert-info">
+        No hay prácticas registradas todavía.
+    </div>
+
+    <!-- table-responsive agrega desplazamiento horizontal cuando la tabla no
+         cabe, de modo que en el teléfono la información no se deforma. -->
+    <div class="table-responsive" th:unless="${#lists.isEmpty(practicas)}">
+        <table class="table table-striped align-middle">
+            <thead>
+            <tr>
+                <th scope="col">Estudiante</th>
+                <th scope="col">Carrera</th>
+                <th scope="col">Empresa</th>
+                <th scope="col">Periodo</th>
+                <th scope="col">Horas</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${practicas}">
+                <td>
+                    <span th:text="${p.estudiante.nombreCompleto}">Nombre</span><br>
+                    <small class="text-muted" th:text="${p.estudiante.rut}">RUT</small>
+                </td>
+                <td th:text="${p.estudiante.carrera}">Carrera</td>
+                <td>
+                    <span th:text="${p.empresa.nombre}">Empresa</span><br>
+                    <small class="text-muted" th:text="${p.jefeDirecto.nombre}">Jefe</small>
+                </td>
+                <td>
+                    <span th:text="${#temporals.format(p.fechaInicio, 'dd-MM-yyyy')}">01-01-2026</span>
+                    <br>
+                    <small class="text-muted">
+                        al <span th:text="${#temporals.format(p.fechaTermino, 'dd-MM-yyyy')}">01-03-2026</span>
+                    </small>
+                </td>
+                <td th:text="${p.horasComprometidas}">360</td>
+                <td>
+                    <!-- El color del distintivo lo entrega el propio enumerado -->
+                    <span class="badge"
+                          th:classappend="'text-bg-' + ${p.estado.color}"
+                          th:text="${p.estado.etiqueta}">Estado</span>
+                </td>
+                <td>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <a class="btn btn-sm btn-outline-primary"
+                           th:href="@{/practicas/{id}(id=${p.id})}">Ver</a>
+
+                        <!-- Editar y eliminar solo para el profesor -->
+                        <a sec:authorize="hasRole('PROFESOR')" class="btn btn-sm btn-outline-secondary"
+                           th:href="@{/practicas/{id}/editar(id=${p.id})}">Editar</a>
+
+                        <form sec:authorize="hasRole('PROFESOR')"
+                              th:action="@{/practicas/{id}/eliminar(id=${p.id})}" method="post"
+                              onsubmit="return confirm('Eliminar definitivamente esta practica?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

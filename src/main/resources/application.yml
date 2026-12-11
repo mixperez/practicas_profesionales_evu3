@@ -1,0 +1,55 @@
+# ============================================================================
+# Configuracion comun a todos los ambientes.
+# El perfil activo decide que archivo application-<perfil>.yml se suma a este.
+#   dev  -> H2 en memoria, para desarrollo (perfil por defecto)
+#   test -> H2 aislada, para las pruebas automatizadas
+#   prod -> MySQL, para produccion
+# ============================================================================
+spring:
+  application:
+    name: practicas-profesionales
+  profiles:
+    default: dev
+
+  thymeleaf:
+    encoding: UTF-8
+    cache: true
+
+  jpa:
+    # Cierra la sesion de JPA al terminar el controlador, antes de generar la
+    # vista. Obliga a cargar en el servicio todo lo que la vista necesitara.
+    open-in-view: false
+    properties:
+      hibernate:
+        # Agrupa las inserciones y actualizaciones en lotes de 25 sentencias,
+        # en lugar de enviarlas una por una. Reduce los viajes a la base.
+        jdbc:
+          batch_size: 25
+        order_inserts: true
+        order_updates: true
+
+  mvc:
+    format:
+      date: iso
+
+  web:
+    resources:
+      # Cachea los archivos estaticos en el navegador durante una hora
+      cache:
+        period: 3600
+
+server:
+  error:
+    include-stacktrace: never
+    include-message: never
+
+# Parametros propios del colegio. Al estar aqui y no escritos en el codigo,
+# se pueden ajustar sin recompilar la aplicacion.
+practicas:
+  colegio: Colegio Tecnico Profesional
+  # Duracion minima exigida para una practica, en dias corridos
+  duracion-minima-dias: 30
+
+logging:
+  level:
+    cl.ipss.practicas: INFO

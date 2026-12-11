@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<!-- Página de aviso que muestra el manejador global cuando se incumple una regla. -->
+<head th:replace="~{fragments/layout :: cabeza('Aviso')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+
+<main class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-6 text-center">
+            <div class="card p-4">
+                <h1 class="h4">No pudimos completar la operación</h1>
+                <p class="mb-4" th:text="${mensajeError}">Detalle del problema.</p>
+                <div class="d-grid d-sm-flex gap-2 justify-content-center">
+                    <a th:href="@{/practicas}" class="btn btn-principal">Volver al listado</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

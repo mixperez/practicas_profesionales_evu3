@@ -1,0 +1,29 @@
+# ============================================================================
+# AMBIENTE DE PRUEBAS
+#
+# Base H2 independiente de la de desarrollo, que se recrea en cada ejecucion
+# para que los tests siempre partan de cero. MongoDB apunta a una base de
+# pruebas; si no esta disponible, el servicio de auditoria lo registra en el
+# log y las pruebas siguen su curso.
+# ============================================================================
+spring:
+  datasource:
+    url: jdbc:h2:mem:practicas_test;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+
+  data:
+    mongodb:
+      # Espera minima: las pruebas no deben demorarse si MongoDB no esta activo.
+      uri: mongodb://localhost:27017/practicas_auditoria_test?serverSelectionTimeoutMS=500&connectTimeoutMS=500
+
+logging:
+  level:
+    org.mongodb.driver: ERROR
+    org.springframework.data.mongodb: ERROR
